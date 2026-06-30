@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 10 — Preguntas Conceptuales 1–10</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+  .exam-header{background:var(--navy);color:var(--white);padding:2rem 2rem 1.75rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:780px;margin:0 auto}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.45rem,3.5vw,2rem);font-weight:600;line-height:1.2;margin-bottom:.35rem}
+  .esub{font-size:.82rem;color:rgba(255,255,255,.55);margin-bottom:1.2rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.6rem}
+  .mpill{font-size:.72rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .7rem;color:rgba(255,255,255,.7)}
+  .pwrap{max-width:780px;margin:1.25rem auto 0;padding:0 2rem}
+  .ptop{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink-3);margin-bottom:.35rem}
+  .ptrack{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .pfill{height:100%;background:var(--gold);border-radius:2px;width:10%;transition:width .4s ease}
+  .dots{max-width:780px;margin:1rem auto 0;padding:0 2rem;display:flex;gap:.45rem;flex-wrap:wrap}
+  .dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.68rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:var(--white)}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+  .main{max-width:780px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+  .qhead{padding:1.4rem 1.5rem 1.1rem;border-bottom:1px solid var(--rule)}
+  .qeye{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.08rem;line-height:1.65;color:var(--ink)}
+  .qbody{padding:1.1rem 1.5rem 1.4rem}
+  .opt{display:flex;align-items:flex-start;gap:.75rem;padding:.65rem .8rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:var(--navy-mid);background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.72rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+  .acts{display:flex;align-items:center;gap:.75rem;margin-top:1.1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.4rem;background:var(--navy);color:var(--white);font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s}
+  .bcheck:disabled{opacity:.35;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.4rem;background:var(--gold);color:var(--white);font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.75rem;font-weight:600;padding:.3rem .7rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+  .exptext{font-size:.855rem;line-height:1.65;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+  .final{display:none;background:var(--navy);color:var(--white);border-radius:8px;padding:2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3rem;font-weight:600;color:var(--gold)}
+  .flbl{font-size:.85rem;color:rgba(255,255,255,.65);margin-top:.25rem;margin-bottom:1.25rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:1.5rem;max-width:420px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+  .fstat{text-align:center}
+  .fstat-n{font-size:1.6rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:var(--white);font-size:.82rem;font-weight:500;border:1.5px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.1)}
+  @media(max-width:520px){.main,.pwrap,.dots{padding:0 1rem}.qhead,.qbody{padding-left:1rem;padding-right:1rem}}
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <p class="etag">EBR Secundaria Inglés &middot; Nombramiento y Ascenso</p>
+    <h1 class="etitle">Clase 10 &mdash; Preguntas Conceptuales (1&ndash;10)</h1>
+    <p class="esub">Metodologías activas en ELT &middot; TBL &middot; PBL &middot; IBL</p>
+    <div class="meta-row">
+      <span class="mpill">10 preguntas</span>
+      <span class="mpill">Una pregunta a la vez</span>
+      <span class="mpill">Willis · Ellis · Thomas · Dewey</span>
+    </div>
+  </div>
+</header>
+
+<div class="pwrap">
+  <div class="ptop"><span id="plbl">Pregunta 1 de 10</span><span id="ppct">10%</span></div>
+  <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+</div>
+<div class="dots">
+  <div class="dot active" id="d1">1</div>
+  <div class="dot" id="d2">2</div>
+  <div class="dot" id="d3">3</div>
+  <div class="dot" id="d4">4</div>
+  <div class="dot" id="d5">5</div>
+  <div class="dot" id="d6">6</div>
+  <div class="dot" id="d7">7</div>
+  <div class="dot" id="d8">8</div>
+  <div class="dot" id="d9">9</div>
+  <div class="dot" id="d10">10</div>
+</div>
+
+<main class="main">
+
+<!-- ===== Q1 ===== -->
+<div class="qcard active" id="q1">
+  <div class="qhead">
+    <p class="qeye">Pregunta 1 &mdash; Task-Based Learning</p>
+    <p class="qstem">¿Cuál es el núcleo central de la planificación en el enfoque <em>Task-Based Learning</em> (TBL)?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q1','A')"><span class="obadge">A</span><span class="otext">La explicación gramatical al inicio de la sesión.</span></div>
+    <div class="opt" onclick="sel(this,'q1','B')"><span class="obadge">B</span><span class="otext">La tarea comunicativa orientada a un resultado concreto (<em>outcome</em>).</span></div>
+    <div class="opt" onclick="sel(this,'q1','C')"><span class="obadge">C</span><span class="otext">La memorización de vocabulario mediante listas.</span></div>
+    <div class="opt" onclick="sel(this,'q1','D')"><span class="obadge">D</span><span class="otext">La corrección inmediata de los errores del estudiante.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','B',1)">Verificar respuesta</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: B</p>
+      <p class="exptext">En TBL la <strong>tarea</strong> es el eje de toda la planificación. El estudiante usa el idioma para negociar significado y lograr un <em>outcome</em>, no para practicar reglas gramaticales de forma mecánica. La gramática se trabaja únicamente al final, en el <em>Language Focus</em>. Presentar la gramática al inicio (A) es la secuencia PPP, no TBL. <strong>(Ellis, 2003; Willis, 1996)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q2 ===== -->
+<div class="qcard" id="q2">
+  <div class="qhead">
+    <p class="qeye">Pregunta 2 &mdash; Fases del ciclo TBL</p>
+    <p class="qstem">Según Willis (1996), ¿en qué fase del ciclo TBL se trabaja la gramática explícita?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q2','A')"><span class="obadge">A</span><span class="otext">Pre-task.</span></div>
+    <div class="opt" onclick="sel(this,'q2','B')"><span class="obadge">B</span><span class="otext">Task Cycle.</span></div>
+    <div class="opt" onclick="sel(this,'q2','C')"><span class="obadge">C</span><span class="otext">Language Focus.</span></div>
+    <div class="opt" onclick="sel(this,'q2','D')"><span class="obadge">D</span><span class="otext">En ninguna fase del TBL.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','C',2)">Verificar respuesta</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">La gramática explícita se trabaja <strong>al final</strong>, en el <em>Language Focus</em>. En el <em>Pre-task</em> (A) el docente presenta el tema y vocabulario útil, pero NO explica estructuras gramaticales. Durante el <em>Task Cycle</em> (B) los estudiantes comunican libremente para completar la tarea. El Language Focus usa los errores observados como insumo. TBL sí trabaja la forma, pero siempre al final (D es incorrecta). <strong>(Willis, 1996)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q3 ===== -->
+<div class="qcard" id="q3">
+  <div class="qhead">
+    <p class="qeye">Pregunta 3 &mdash; Task auténtica vs. ejercicio PPP</p>
+    <p class="qstem">¿Qué distingue una tarea auténtica (TBL) de un ejercicio tradicional (PPP)?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q3','A')"><span class="obadge">A</span><span class="otext">La tarea auténtica incluye más vocabulario nuevo que el ejercicio tradicional.</span></div>
+    <div class="opt" onclick="sel(this,'q3','B')"><span class="obadge">B</span><span class="otext">La tarea tiene un <em>information gap</em> y un <em>outcome</em> concreto; el ejercicio solo exige manipulación mecánica de una forma gramatical.</span></div>
+    <div class="opt" onclick="sel(this,'q3','C')"><span class="obadge">C</span><span class="otext">El ejercicio tradicional es más motivador porque los estudiantes ven su progreso inmediatamente.</span></div>
+    <div class="opt" onclick="sel(this,'q3','D')"><span class="obadge">D</span><span class="otext">La tarea auténtica siempre se realiza de forma individual, sin interacción entre pares.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','B',3)">Verificar respuesta</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: B</p>
+      <p class="exptext">Una tarea auténtica posee tres características esenciales: propósito no lingüístico claro, <strong><em>information gap</em></strong> (los estudiantes tienen información diferente que deben compartir) y un <strong><em>outcome</em></strong> concreto. El ejercicio PPP solo exige manipulación mecánica de una forma gramatical &mdash; no hay brecha de información real ni resultado comunicativo. La cantidad de vocabulario (A) no es el criterio diferenciador. La D es falsa: las tareas TBL son típicamente colaborativas. <strong>(Ellis, 2003)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q4 ===== -->
+<div class="qcard" id="q4">
+  <div class="qhead">
+    <p class="qeye">Pregunta 4 &mdash; Project-Based Learning</p>
+    <p class="qstem">¿Cuál es una característica esencial del <em>Project-Based Learning</em> (PBL) en ELT según Beckett &amp; Miller (2006)?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q4','A')"><span class="obadge">A</span><span class="otext">Se realiza en una sola sesión de clase.</span></div>
+    <div class="opt" onclick="sel(this,'q4','B')"><span class="obadge">B</span><span class="otext">El producto final está destinado solo al docente para su evaluación.</span></div>
+    <div class="opt" onclick="sel(this,'q4','C')"><span class="obadge">C</span><span class="otext">Concluye con un producto público (<em>public product</em>) para una audiencia real fuera del aula.</span></div>
+    <div class="opt" onclick="sel(this,'q4','D')"><span class="obadge">D</span><span class="otext">El docente explica la gramática al inicio del proyecto para preparar a los estudiantes.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','C',4)">Verificar respuesta</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">El rasgo más distintivo del PBL es el <strong><em>public product</em></strong>: el producto final está dirigido a una audiencia real más allá del aula &mdash; un podcast, un tríptico digital, un video para la feria de ciencias. Que se realice en una sola sesión (A) es falso: el PBL requiere 3 a 6 sesiones. Que el producto sea solo para el docente (B) elimina el propósito comunicativo auténtico. Explicar gramática al inicio (D) es un indicador PPP. <strong>(Beckett &amp; Miller, 2006)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q5 ===== -->
+<div class="qcard" id="q5">
+  <div class="qhead">
+    <p class="qeye">Pregunta 5 &mdash; Identificar metodología en una situación</p>
+    <p class="qstem">Un docente pide a sus estudiantes investigar, redactar y grabar un video en inglés sobre el cuidado del agua para presentarlo en la feria de ciencias del colegio. ¿Qué metodología aplica?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q5','A')"><span class="obadge">A</span><span class="otext">Task-Based Learning.</span></div>
+    <div class="opt" onclick="sel(this,'q5','B')"><span class="obadge">B</span><span class="otext">Project-Based Learning.</span></div>
+    <div class="opt" onclick="sel(this,'q5','C')"><span class="obadge">C</span><span class="otext">Inquiry-Based Learning.</span></div>
+    <div class="opt" onclick="sel(this,'q5','D')"><span class="obadge">D</span><span class="otext">Presentation-Practice-Production.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','B',5)">Verificar respuesta</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="goTo(6)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: B</p>
+      <p class="exptext">Es <strong>PBL</strong> porque presenta los cuatro indicadores diagnósticos: (1) problema real del contexto (cuidado del agua), (2) larga duración (investigar + redactar + grabar), (3) integración de las cuatro habilidades lingüísticas, y (4) producto tangible para una <strong>audiencia real fuera del aula</strong> (la feria de ciencias). TBL (A) se desarrolla en una sola sesión con un outcome inmediato. IBL (C) se centra en el descubrimiento inductivo de patrones lingüísticos, no en crear un producto. PPP (D) va de lo gramatical a lo productivo. <strong>(Thomas, 2000)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q6 ===== -->
+<div class="qcard" id="q6">
+  <div class="qhead">
+    <p class="qeye">Pregunta 6 &mdash; Inquiry-Based Learning</p>
+    <p class="qstem">En el <em>Inquiry-Based Learning</em> (IBL), ¿cómo aprenden los estudiantes las reglas gramaticales?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q6','A')"><span class="obadge">A</span><span class="otext">Memorizando tablas y reglas dictadas por el docente al inicio de la clase.</span></div>
+    <div class="opt" onclick="sel(this,'q6','B')"><span class="obadge">B</span><span class="otext">Repitiendo estructuras gramaticales en ejercicios de huecos hasta automatizarlas.</span></div>
+    <div class="opt" onclick="sel(this,'q6','C')"><span class="obadge">C</span><span class="otext">Analizando muestras reales de lenguaje (<em>authentic input</em>) y deduciendo el patrón inductivamente.</span></div>
+    <div class="opt" onclick="sel(this,'q6','D')"><span class="obadge">D</span><span class="otext">Copiando ejemplos del libro de texto y clasificándolos en una tabla.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q6-btn" disabled onclick="chk('q6','C',6)">Verificar respuesta</button>
+      <span class="rbadge" id="q6-rb"></span>
+      <button class="bnext" id="q6-nx" onclick="goTo(7)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q6-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">El IBL aplica un proceso <strong>inductivo</strong>: los estudiantes actúan como investigadores lingüísticos, observan múltiples ejemplos auténticos sin explicación previa, formulan hipótesis sobre el patrón y deducen la regla por sí mismos. El docente guía con preguntas, no dicta la regla. Memorizar tablas (A) y repetir ejercicios (B) son estrategias deductivas propias del PPP. Copiar del libro (D) tampoco activa el descubrimiento. <strong>(Dewey, 1933; Richards &amp; Rodgers, 2014)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q7 ===== -->
+<div class="qcard" id="q7">
+  <div class="qhead">
+    <p class="qeye">Pregunta 7 &mdash; Identificar IBL en el aula</p>
+    <p class="qstem">Un docente muestra a sus estudiantes 10 oraciones: <em>&ldquo;I walked to school. She played guitar. They watched TV. He cleaned his room. We jumped high.&rdquo;</em> Sin explicar la regla, pregunta: <em>&ldquo;¿Qué tienen en común todos estos verbos?&rdquo;</em> Los estudiantes trabajan en parejas para identificar el patrón. ¿Qué metodología usa el docente?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q7','A')"><span class="obadge">A</span><span class="otext">PPP (Presentation-Practice-Production), porque el docente presenta ejemplos antes de que los estudiantes practiquen.</span></div>
+    <div class="opt" onclick="sel(this,'q7','B')"><span class="obadge">B</span><span class="otext">Project-Based Learning, porque los estudiantes trabajan en colaboración para resolver un desafío.</span></div>
+    <div class="opt" onclick="sel(this,'q7','C')"><span class="obadge">C</span><span class="otext">Inquiry-Based Learning, porque los estudiantes descubren inductivamente la regla del <em>simple past</em> a partir de ejemplos auténticos.</span></div>
+    <div class="opt" onclick="sel(this,'q7','D')"><span class="obadge">D</span><span class="otext">Task-Based Learning, porque los estudiantes usan el idioma con un propósito comunicativo real.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q7-btn" disabled onclick="chk('q7','C',7)">Verificar respuesta</button>
+      <span class="rbadge" id="q7-rb"></span>
+      <button class="bnext" id="q7-nx" onclick="goTo(8)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q7-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">Es <strong>IBL</strong>: el docente provee <em>input</em> auténtico y guía a los estudiantes para que descubran inductivamente la regla del <em>simple past</em> sin que esta sea explicada de antemano. No es PPP (A) porque en PPP el docente <em>presenta</em> la regla explícitamente y luego la practica. No es PBL (B) porque no hay un proyecto de varias sesiones ni un producto público. No es TBL (D) porque no hay <em>information gap</em> ni <em>outcome</em> comunicativo &mdash; el objetivo es lingüístico (descubrir la regla). <strong>(Dewey, 1933)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q8 ===== -->
+<div class="qcard" id="q8">
+  <div class="qhead">
+    <p class="qeye">Pregunta 8 &mdash; Descartar el PPP</p>
+    <p class="qstem">¿Cuál de las siguientes opciones describe correctamente una secuencia PPP y <strong>NO</strong> una secuencia TBL?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q8','A')"><span class="obadge">A</span><span class="otext">El docente monitorea sin interrumpir mientras los estudiantes completan la tarea comunicativa.</span></div>
+    <div class="opt" onclick="sel(this,'q8','B')"><span class="obadge">B</span><span class="otext">El docente presenta el <em>Present Perfect</em>, los estudiantes completan 20 ejercicios de huecos y al final realizan un diálogo sobre sus experiencias.</span></div>
+    <div class="opt" onclick="sel(this,'q8','C')"><span class="obadge">C</span><span class="otext">Los estudiantes analizan el lenguaje que usaron durante la tarea al final de la sesión.</span></div>
+    <div class="opt" onclick="sel(this,'q8','D')"><span class="obadge">D</span><span class="otext">Los estudiantes producen un texto con un propósito comunicativo real para una audiencia definida.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q8-btn" disabled onclick="chk('q8','B',8)">Verificar respuesta</button>
+      <span class="rbadge" id="q8-rb"></span>
+      <button class="bnext" id="q8-nx" onclick="goTo(9)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q8-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: B</p>
+      <p class="exptext">La secuencia <strong>Presentación → Práctica controlada → Producción</strong> es la estructura clásica del PPP. En TBL la gramática explícita nunca va al inicio: llega al final (<em>Language Focus</em>). Esta es la trampa más frecuente en el examen: una secuencia puede proclamarse TBL pero si la gramática se presenta al inicio, es PPP. La A (monitoreo sin interrumpir) y la C (análisis del lenguaje al final) son características auténticas del TBL. La D describe un <em>outcome</em> comunicativo propio del TBL o PBL. <strong>(MINEDU, 2017)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q9 ===== -->
+<div class="qcard" id="q9">
+  <div class="qhead">
+    <p class="qeye">Pregunta 9 &mdash; TBL vs. PBL</p>
+    <p class="qstem">¿Cuál es la principal diferencia entre TBL y PBL en cuanto a duración y producto?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q9','A')"><span class="obadge">A</span><span class="otext">TBL dura varias semanas y produce un video; PBL dura una sesión y produce un acuerdo grupal.</span></div>
+    <div class="opt" onclick="sel(this,'q9','B')"><span class="obadge">B</span><span class="otext">TBL se realiza en una sesión con un <em>outcome</em> inmediato; PBL se desarrolla en 3&ndash;6 sesiones con un producto tangible y duradero para una audiencia real.</span></div>
+    <div class="opt" onclick="sel(this,'q9','C')"><span class="obadge">C</span><span class="otext">Ambas metodologías tienen la misma duración pero diferente producto final.</span></div>
+    <div class="opt" onclick="sel(this,'q9','D')"><span class="obadge">D</span><span class="otext">TBL requiere investigación previa del estudiante; PBL no requiere ningún tipo de investigación.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q9-btn" disabled onclick="chk('q9','B',9)">Verificar respuesta</button>
+      <span class="rbadge" id="q9-rb"></span>
+      <button class="bnext" id="q9-nx" onclick="goTo(10)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q9-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: B</p>
+      <p class="exptext"><strong>TBL</strong>: ciclo completo en una sola sesión. El <em>outcome</em> es inmediato (un acuerdo, una lista, una decisión grupal) y la audiencia suele ser la clase. <strong>PBL</strong>: proceso de 3 a 6 sesiones que integra las cuatro habilidades y concluye con un producto tangible (video, podcast, tríptico) para una audiencia real fuera del aula. La A invierte incorrectamente las duraciones. La C es falsa porque ambas difieren tanto en duración como en tipo de producto. La D es falsa: el PBL sí exige investigación &mdash; es su rasgo definitorio. <strong>(Willis, 1996; Thomas, 2000)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q10 ===== -->
+<div class="qcard" id="q10">
+  <div class="qhead">
+    <p class="qeye">Pregunta 10 &mdash; Criterio MINEDU</p>
+    <p class="qstem">Según MINEDU (2017), ¿cuál de las siguientes opciones se debe <strong>marcar</strong> como correctamente comunicativa?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q10','A')"><span class="obadge">A</span><span class="otext">Los estudiantes memorizan y repiten un guion idéntico del libro de texto frente a la clase.</span></div>
+    <div class="opt" onclick="sel(this,'q10','B')"><span class="obadge">B</span><span class="otext">El docente presenta vocabulario y luego los estudiantes copian oraciones modelo en su cuaderno.</span></div>
+    <div class="opt" onclick="sel(this,'q10','C')"><span class="obadge">C</span><span class="otext">El producto final tiene impacto fuera del aula, los estudiantes toman decisiones autónomas sobre el lenguaje y las reglas se descubren inductivamente a partir de textos auténticos.</span></div>
+    <div class="opt" onclick="sel(this,'q10','D')"><span class="obadge">D</span><span class="otext">El docente corrige los errores inmediatamente durante la tarea para evitar la fosilización gramatical.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q10-btn" disabled onclick="chk('q10','C',10)">Verificar respuesta</button>
+      <span class="rbadge" id="q10-rb"></span>
+      <button class="bnext" id="q10-nx" onclick="showFinal()">Ver resultados &rarr;</button>
+    </div>
+    <div class="exp" id="q10-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">MINEDU señala tres indicadores para marcar una opción como verdaderamente comunicativa: (1) el producto tiene <strong>impacto fuera del aula</strong>, (2) los estudiantes toman <strong>decisiones autónomas</strong> sobre el uso del lenguaje, y (3) las reglas gramaticales se descubren <strong>inductivamente</strong> a partir del análisis de textos verídicos. Memorizar un guion idéntico (A) elimina el <em>information gap</em>. Copiar oraciones (B) es reproducción mecánica. Corregir errores durante la tarea (D) es contraproducente en TBL &mdash; el docente monitorea sin interrumpir y toma nota para el <em>Language Focus</em>. <strong>(MINEDU, 2017)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <p class="fscore" id="fscore">&mdash; / 10</p>
+  <p class="flbl">Resultado final &middot; Preguntas Conceptuales Clase 10 (1&ndash;10)</p>
+  <p class="fmsg" id="fmsg"></p>
+  <div class="fgrid">
+    <div class="fstat"><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correctas</div></div>
+    <div class="fstat"><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrectas</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Reiniciar práctica</button>
+</div>
+
+</main>
+
+<script>
+const ans={};
+const cor={q1:"B",q2:"C",q3:"B",q4:"C",q5:"B",q6:"C",q7:"C",q8:"B",q9:"B",q10:"C"};
+const TOTAL=10;
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,cl,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim();
+    if(l===cl) o.classList.add("cor");
+    else if(l===ch&&ch!==cl) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  if(ch===cl){rb.textContent="✓ Correcto";rb.className="rbadge ok";}
+  else{rb.textContent="✗ Incorrecto";rb.className="rbadge fail";}
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  const dot=document.getElementById("d"+n);
+  dot.className="dot "+(ch===cl?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/TOTAL*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Pregunta "+n+" de "+TOTAL;
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completado";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=TOTAL-s;
+  document.getElementById("fscore").textContent=s+" / "+TOTAL;
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const pct=Math.round(s/TOTAL*100);
+  const msgs=["Necesitas repasar la teoría de TBL, PBL e IBL antes del examen.","Rendimiento aceptable. Refuerza los conceptos en los que fallaste.","Muy buen desempeño. Repasa las preguntas incorrectas y estarás listo.","¡Dominio perfecto! Estás preparado para el examen de ascenso."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  document.querySelectorAll(".qcard").forEach(c=>{
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  });
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  document.getElementById("pfill").style.width="10%";
+  document.getElementById("plbl").textContent="Pregunta 1 de 10";
+  document.getElementById("ppct").textContent="10%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
